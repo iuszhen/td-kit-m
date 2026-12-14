@@ -482,13 +482,18 @@ app.use(TDesign);
 
 | 项 | 要求 |
 |---|---|
-| 设计宽度 | 375px |
+| 设计基准 | 375px（**排版基准，不是画布宽度**） |
+| 页面宽度 | `100%`，跟着浏览器窗口走，不写死 375px |
 | 触控区域 | 任何可点击元素 **≥ 44×44px** |
 | 正文字号 | ≥ 12px（`--td-font-size-body-small`） |
 | 底部固定栏 | `padding-bottom: calc(12px + env(safe-area-inset-bottom))` |
 | 滚动容器 | `overscroll-behavior-y: contain` |
 | 禁止 | `scrollIntoView`（会破坏父级滚动） |
 | 禁止 | hover 作为唯一反馈（微信内置浏览器没有 hover） |
+| 禁止 | 固定宽高手机壳（见 R9 HTML 原型要求） |
+
+**「375px 基准」是什么意思**：按 375px 宽度设计排版节奏（每行几个字段、间距多少），
+但实际渲染时容器宽度用 `100%`。用户在宽屏看会自然撑开，在手机上就是 375px 左右。
 
 ---
 
@@ -539,7 +544,62 @@ output/<页面名>/
 - 单文件，不引 CDN（微信内打开要能跑）
 - 必须实现：默认态、空态、加载态、错误态、禁用态
 - 主流程能点通
-- 桌面预览用 375×812 手机壳，≤460px 全屏铺满 `100dvh`
+- **不要套手机壳**（不加 375×812 的外框、不加刘海、不加圆角边框）
+- 页面本身就是 100% 宽、`100dvh` 高，跟着浏览器窗口走
+
+**为什么不套框**：用户自己把浏览器窗口拖到手机宽度就能看效果。
+外面再套一个 375px 的手机壳，反而要拖到 9 层窗口才够，白占地方。
+
+```css
+/* ❌ 禁止 —— 套壳 */
+.phone-frame {
+  width: 375px; height: 812px;
+  border-radius: 40px; border: 12px solid #000;
+  margin: 40px auto;
+}
+
+/* ✅ 正确 —— 直接铺满视口 */
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--td-bg-color-page);
+}
+```
+
+**唯一例外**：页面里有明显的横向溢出需要限制时，可以加 `max-width: 100vw; overflow-x: hidden;`，
+但仍然**不许**加固定宽高的外框。
+
+### 标准骨架（照抄这个）
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>页面标题</title>
+<style>
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 100%;
+    min-height: 100dvh;
+    background: var(--td-bg-color-page);
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    color: var(--td-text-color-primary);
+  }
+  .page-footer {
+    position: sticky;
+    bottom: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--td-bg-color-container);
+  }
+</style>
+</head>
+<body>
+  <!-- 内容直接放这里，不要包一层 .phone / .frame / .device -->
+</body>
+</html>
+```
 
 ### Vue 要求
 
@@ -600,3 +660,5 @@ const canSubmit = ref(false);
 - [ ] 没有 `scrollIntoView`
 - [ ] 没有 emoji 当图标
 - [ ] HTML 能离线打开，不依赖任何 CDN
+- [ ] **没有套手机壳**（无固定 375×812 外框、无刘海、无模拟边框）
+- [ ] 页面宽度用 `100%`，跟着浏览器窗口走
