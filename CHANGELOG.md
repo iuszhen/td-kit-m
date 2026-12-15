@@ -40,6 +40,70 @@
 
 ---
 
+## [0.14.0] - 2026-12-14
+
+**补上 TDesign 官方尺寸 token：间距不再是「例外」**
+
+### 背景
+用户问：卡片外边距这种，TDesign 设计系统里没有规范吗？
+
+查证后发现：**TDesign 官方有完整的尺寸 token**，我们包里完全没有。
+原因是 Figma 里没有这些变量，导出时漏了；
+当时自己编了一组 --td-space-* 并在 tokens.json 里写了
+「间距没有 token，按 4 的倍数自由组合」——**这句是错的**。
+
+官方原文：
+  推荐一组有韵律的间距值，在 8 倍数原则基础上增加 4、12 两档小间距。
+
+### 新增官方尺寸 token（共 56 个变量）
+
+tokens.json 的 spacing 段重写，tokens.css 同步：
+
+| 类别 | 变量 | 数量 |
+|---|---|---|
+| 原始档位 | --td-size-1 ~ --td-size-16 (2/4/6/8/12/16/20/24/28/32/36/40/48/56/64/72px) | 16 |
+| 左右内边距 | --td-comp-paddingLR-xxs ~ xxl | 7 |
+| 上下内边距 | --td-comp-paddingTB-xxs ~ xxl | 7 |
+| 外边距 | --td-comp-margin-xxs ~ xxxxl | 9 |
+| 组件高度 | --td-comp-size-xxxs ~ xxxxxl | 11 |
+
+### 撤销自创的 --td-space-*
+
+tokens.css 删除 8 个 --td-space-* 变量，
+PATTERNS.md 里 25 处引用全部替换为官方 --td-size-*。
+
+### commonPatterns 更新为官方写法
+
+原来写的是裸值（"16px"），现在写成 CSS 变量：
+  页面左右边距    var(--td-comp-paddingLR-l)   // 16px
+  卡片内边距      var(--td-comp-paddingTB-l) var(--td-comp-paddingLR-l)
+  卡片与卡片之间  var(--td-comp-margin-s)      // 8px  ← 新增
+  卡片内元素间距  var(--td-comp-margin-m)      // 12px
+  区块之间间距    var(--td-comp-margin-l)      // 16px
+  列表行左右内边距 var(--td-comp-paddingLR-l)
+  底部操作栏内边距 var(--td-comp-paddingTB-m) var(--td-comp-paddingLR-l)
+
+### R1 改写：间距不再例外
+
+原文「唯一例外：布局尺寸（宽高、gap、padding）可以 4 的倍数自由组合」
+改成：
+  - 间距（padding / margin / gap）必须走官方 token，不许自己写数字
+  - 只有宽高（width/height）仍可自由组合
+
+补了完整的写法对照表（页面边距、卡片内边距、卡片间距等）。
+
+### DEPENDENCIES 说明来源
+
+新增一段说明：尺寸 token 不在 Figma 里，直接来自 TDesign 官方文档。
+列出了 4 类共 56 个变量的出处。
+
+### 效果
+
+CSS 变量 115 → 144（+29）
+README 数据规模同步更新
+
+---
+
 ## [0.13.0] - 2026-12-14
 
 **README 新增「三类划分」：一眼看清哪部分是约束、规范、组件**

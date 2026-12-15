@@ -21,6 +21,18 @@
 | 54 个组件、5973 个变体 | `03-components/components.json` 的变体维度 |
 | 2364 个图标 | `03-components/ICONS.md` 的 90 个高频 + 分类统计 |
 
+**尺寸 token 不在 Figma 里**，是直接从 TDesign 官方文档补的：
+
+| 类别 | 数量 | 来源 |
+|---|---|---|
+| `--td-size-1` ~ `--td-size-16` | 16 | tdesign.tencent.com 设计 token |
+| `--td-comp-paddingLR-*` / `TB-*` | 14 | 同上 |
+| `--td-comp-margin-*` | 9 | 同上 |
+| `--td-comp-size-*` | 11 | 同上 |
+
+图里没有间距、文档里有。所以导出 Figma 时漏了，后来补进来的。
+详见 `02-tokens/tokens.json` 的 `spacing` 段。
+
 **色值是实际值，不是 ID。**
 
 ```json

@@ -269,14 +269,58 @@ PC 后台表格常有 10~20 列，而一张移动端卡片放 12 个字段会变
 color: #1890ff;
 font-size: 13px;
 border-radius: 10px;
+padding: 15px;        /* 15px 不是 token 值 */
 
 /* ✅ 正确 —— 全部来自 token */
 color: var(--td-brand-color);
 font-size: var(--td-font-size-body-medium);
 border-radius: var(--td-radius-medium);
+padding: var(--td-comp-paddingTB-l) var(--td-comp-paddingLR-l);
 ```
 
-**唯一例外**：布局尺寸（宽高、gap、padding）。这些可以用 4 的倍数自由组合，例如 `padding: 12px 16px; gap: 8px;`。
+### 间距走官方尺寸 token（不再例外）
+
+TDesign 官方有完整的尺寸 token，**间距和颜色一样要走 token**。
+
+| 用途 | 用什么 |
+|---|---|
+| 左右内边距 | `--td-comp-paddingLR-*` |
+| 上下内边距 | `--td-comp-paddingTB-*` |
+| 外边距 / 间距 | `--td-comp-margin-*` |
+| 组件高度 | `--td-comp-size-*` |
+| 原始档位 | `--td-size-1` ~ `--td-size-16` |
+
+```css
+/* ✅ 卡片内边距 16px */
+padding: var(--td-comp-paddingTB-l) var(--td-comp-paddingLR-l);
+
+/* ✅ 卡片之间 8px */
+margin-bottom: var(--td-comp-margin-s);
+
+/* ✅ 卡片内元素间距 12px */
+gap: var(--td-comp-margin-m);
+
+/* ✅ 页面左右边距 16px */
+padding-left: var(--td-comp-paddingLR-l);
+padding-right: var(--td-comp-paddingLR-l);
+```
+
+**常用场景对照**（详见 `tokens.json` 的 `spacing.commonPatterns`）：
+
+| 场景 | 写法 | 实际值 |
+|---|---|---|
+| 页面左右边距 | `--td-comp-paddingLR-l` | 16px |
+| 卡片内边距 | `--td-comp-paddingTB-l` + `--td-comp-paddingLR-l` | 16px |
+| 卡片与卡片之间 | `--td-comp-margin-s` | 8px |
+| 卡片内元素间距 | `--td-comp-margin-m` | 12px |
+| 区块之间间距 | `--td-comp-margin-l` | 16px |
+
+**自由组合的例外**：只有「宽高」（`width` / `height` / `min-height`）
+可以用任意数值，因为它们是内容决定的。
+间距（padding / margin / gap）**不许自己写数字**。
+
+> 原因：官方 token 是 8 的倍数为主（4、12 补充），
+> 自己写 15px、18px 这种值，页面之间就不统一了。
 
 ---
 
