@@ -288,6 +288,8 @@
 
 ## P6 · 列表页
 
+### 列表项只有两三个字段时
+
 ```html
 <ul class="list">
   <li class="list-item">
@@ -308,6 +310,52 @@
 | 状态 | Tag 标签 variant=light, size=large, shape=round |
 | 空态 | Empty 空状态 |
 | 加载 | Skeleton theme=cell ×3 |
+
+### PC 表格转卡片（十几列的情况）
+
+**这是最容易做错的场景。** PC 表格 12 列，卡片上也放 12 个字段，
+结果就是「把表格竖过来」，比表格还难读。
+
+**卡片只放 3~5 个关键字段，其余进详情页。**
+（完整规则见 RULES.md 的 R0「列表页专项」）
+
+**关键字段按这个优先级挑**：
+
+| 优先级 | 类型 | 例子 |
+|---|---|---|
+| 1 | 标识 | 项目名称、单号、姓名 |
+| 2 | 状态 | 实施中、已完成（Tag 放右上） |
+| 3 | 金额 / 数量 | 合同金额、数量 |
+| 4 | 时间 | 创建时间、截止时间 |
+| 5 | 主负责人 | 负责人 |
+
+**结构**：
+
+```html
+<div class="card">
+  <div class="card__head">
+    <span class="card__title">项目名称</span>
+    <span class="tag tag--warning">实施中</span>
+  </div>
+  <div class="card__row"><span class="k">负责人</span><span class="v">张三</span></div>
+  <div class="card__row"><span class="k">金额</span><span class="v">¥120,000</span></div>
+  <div class="card__row"><span class="k">创建时间</span><span class="v">2026-12-14</span></div>
+  <a class="card__more">查看全部 →</a>
+</div>
+```
+
+| 部分 | 要求 |
+|---|---|
+| 标题 | 第 1 优先级字段，单行省略 |
+| 状态 | 右上角 Tag，有就放 |
+| 正文字段 | 最多 3 行，`k-v` 左右对排 |
+| 「查看全部」 | **必须有**，否则用户不知道有更多字段 |
+| 卡片数 | 一个表格行 = 一张卡片 |
+
+**详情页**：同样的字段全部展开，一个不少。
+（如要做成静态页，可以是同一个 HTML 里的第二个页面状态。）
+
+**自检**：列表卡片字段数 ≤ 5，列表 + 详情 = 源表格列数。
 
 ---
 
